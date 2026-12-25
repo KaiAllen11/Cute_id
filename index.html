@@ -1,0 +1,691 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Cute ID</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Trebuchet MS', sans-serif;
+  background: linear-gradient(135deg, #ffe1ec, #e7dcff, #fff0d9);
+  color: #59465f;
+  text-align: center;
+  min-height: 100vh;
+}
+
+.page {
+  display: none;
+  min-height: 100vh;
+  padding: 25px 15px;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+.page.active {
+  display: flex;
+}
+
+.container {
+  width: 100%;
+  max-width: 650px;
+  background: rgba(255,255,255,0.88);
+  padding: 25px;
+  border-radius: 25px;
+  box-shadow: 0 8px 25px #b99ebc55;
+}
+
+h1 {
+  color: #bd7199;
+}
+
+h2 {
+  color: #a76caa;
+}
+
+p {
+  line-height: 1.6;
+}
+
+button {
+  border: none;
+  padding: 12px 22px;
+  margin: 7px;
+  border-radius: 25px;
+  background: #edacd0;
+  color: #603e58;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  transform: scale(1.04);
+}
+
+button.secondary {
+  background: #d9c8f4;
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+
+.otter {
+  width: 190px;
+  height: 190px;
+  object-fit: contain;
+  margin: 10px;
+}
+
+input, select {
+  width: 90%;
+  max-width: 400px;
+  padding: 12px;
+  margin: 9px;
+  border: 2px solid #edc4df;
+  border-radius: 12px;
+  font-size: 15px;
+  outline: none;
+}
+
+.character-grid, .design-grid, .background-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.character, .design, .background-choice {
+  background: #fff5fb;
+  border: 3px solid transparent;
+  border-radius: 18px;
+  padding: 10px;
+  cursor: pointer;
+  width: 135px;
+}
+
+.character.selected, .design.selected,
+.background-choice.selected {
+  border-color: #d47cac;
+  background: #ffe3f1;
+}
+
+.character img {
+  width: 100%;
+  height: 130px;
+  object-fit: contain;
+}
+
+.design img, .background-choice img {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+#idCard {
+  position: relative;
+  width: 320px;
+  height: 460px;
+  max-width: 90vw;
+  overflow: hidden;
+  border-radius: 20px;
+  background-image: url("front.jpg");
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 8px 25px #70536c55;
+  margin: 15px auto;
+}
+
+#idCard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.12);
+}
+
+.card-content {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.card-title {
+  font-size: 25px;
+  font-weight: bold;
+  color: #8c4d83;
+  margin: 8px 0;
+  text-shadow: 1px 1px white;
+}
+
+#cardCharacter {
+  width: 130px;
+  height: 150px;
+  object-fit: contain;
+  margin: 8px;
+}
+
+.card-details {
+  background: rgba(255,255,255,0.78);
+  padding: 12px;
+  border-radius: 15px;
+  width: 95%;
+  overflow-wrap: anywhere;
+}
+
+.card-details p {
+  margin: 6px;
+  font-size: 14px;
+}
+
+#charms {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.charm {
+  position: absolute;
+  font-size: 27px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  pointer-events: auto;
+}
+
+.charm:active {
+  cursor: grabbing;
+}
+
+#downloadArea {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.note {
+  font-size: 13px;
+  color: #987b98;
+}
+
+@media(max-width: 450px) {
+  .container {
+    padding: 17px 10px;
+  }
+
+  .otter {
+    width: 155px;
+    height: 155px;
+  }
+
+  #idCard {
+    width: 290px;
+    height: 420px;
+  }
+
+  .character {
+    width: 110px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- PAGE 1: WELCOME -->
+
+<section class="page active" id="page1">
+  <div class="container">
+    <img src="welcome.webp" class="otter" id="welcomeOtter"
+         alt="Welcome otter">
+
+    <h1>Welcome to My Cute ID! ♡</h1>
+    <h2>Are you ready to create your own ID?</h2>
+
+    <div id="firstQuestion">
+      <button onclick="answerYes()">YES! ♡</button>
+      <button class="secondary" onclick="answerNo()">NO</button>
+    </div>
+
+    <div id="noQuestion" style="display:none">
+      <h2>Are you sure? 🥺</h2>
+      <button onclick="answerYes()">Okay, let's go!</button>
+      <button class="secondary" onclick="tryAgain()">Still no</button>
+    </div>
+
+    <div id="yesQuestion" style="display:none">
+      <h2>Yay! Let's create your ID! 💗</h2>
+      <button onclick="showPage(2)">Next →</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- PAGE 2: PERSONAL DETAILS -->
+
+<section class="page" id="page2">
+  <div class="container">
+    <h1>Let's Know You! 🌷</h1>
+    <p>Fill in your details to create your cute ID.</p>
+
+    <input type="text" id="userName"
+           placeholder="Your name">
+
+    <input type="date" id="userDOB">
+
+    <select id="userGender">
+      <option value="">Select gender</option>
+      <option value="Girl">Girl</option>
+      <option value="Boy">Boy</option>
+    </select>
+
+    <input type="text" id="userSkills"
+           placeholder="Your skills or hobbies">
+
+    <br>
+    <button class="secondary" onclick="showPage(1)">← Back</button>
+    <button onclick="saveDetails()">Next →</button>
+  </div>
+</section>
+
+
+<!-- PAGE 3: CHARACTER SELECTION -->
+
+<section class="page" id="page3">
+  <div class="container">
+    <h1>Choose Your Character! 🎀</h1>
+    <p>Pick the character you like.</p>
+
+    <div class="character-grid" id="characterGrid"></div>
+
+    <button class="secondary" onclick="showPage(2)">← Back</button>
+    <button onclick="showPage(4)">Next →</button>
+  </div>
+</section>
+
+
+<!-- PAGE 4: ID DESIGN -->
+
+<section class="page" id="page4">
+  <div class="container">
+    <h1>Choose Your ID Design! 💖</h1>
+    <p>Select your favourite ID style.</p>
+
+    <div class="design-grid">
+      <div class="design selected" onclick="selectID(1,this)">
+        <img src="id 1.jpg" alt="ID design 1">
+        <p>Design 1</p>
+      </div>
+
+      <div class="design" onclick="selectID(2,this)">
+        <img src="id 2.jpg" alt="ID design 2">
+        <p>Design 2</p>
+      </div>
+    </div>
+
+    <h2>Your ID Preview</h2>
+
+    <div id="idCard">
+      <div class="card-content">
+        <div class="card-title">MY CUTE ID ♡</div>
+
+        <img id="cardCharacter" src="" alt="Your character">
+
+        <div class="card-details">
+          <p><b>Name:</b> <span id="cardName"></span></p>
+          <p><b>DOB:</b> <span id="cardDOB"></span></p>
+          <p><b>Gender:</b> <span id="cardGender"></span></p>
+          <p><b>Skills:</b> <span id="cardSkills"></span></p>
+        </div>
+      </div>
+
+      <div id="charms"></div>
+    </div>
+
+    <button class="secondary" onclick="showPage(3)">← Back</button>
+    <button onclick="showPage(5)">Next →</button>
+  </div>
+</section>
+
+
+<!-- PAGE 5: CUSTOMIZATION -->
+
+<section class="page" id="page5">
+  <div class="container">
+    <img src="done.webp" class="otter" alt="Happy otter">
+
+    <h1>Decorate Your ID! ✨</h1>
+    <p>Choose a background and add cute decorations.</p>
+
+    <h2>Backgrounds</h2>
+
+    <div class="background-grid">
+      <div class="background-choice selected"
+           onclick="setBackground('front.jpg',this)">
+        <img src="front.jpg" alt="Original background">
+        <p>Original</p>
+      </div>
+
+      <div class="background-choice"
+           onclick="setBackground('background 1.jpg',this)">
+        <img src="background 1.jpg" alt="Background 1">
+        <p>Background 1</p>
+      </div>
+
+      <div class="background-choice"
+           onclick="setBackground('background 2.jpg',this)">
+        <img src="background 2.jpg" alt="Background 2">
+        <p>Background 2</p>
+      </div>
+    </div>
+
+    <h2>Add Decorations ✨</h2>
+    <p class="note">Tap a decoration to add it. Drag it around your ID.</p>
+
+    <div id="downloadArea">
+      <button onclick="addCharm('🎀')">🎀</button>
+      <button onclick="addCharm('🌸')">🌸</button>
+      <button onclick="addCharm('💗')">💗</button>
+      <button onclick="addCharm('⭐')">⭐</button>
+      <button onclick="addCharm('🦋')">🦋</button>
+      <button onclick="addCharm('🐻')">🐻</button>
+      <button onclick="addCharm('✨')">✨</button>
+      <button onclick="addCharm('🌷')">🌷</button>
+    </div>
+
+    <p class="note">You can move decorations with your finger.</p>
+
+    <button class="secondary" onclick="showPage(4)">← Back</button>
+    <button onclick="downloadID()">Download My ID ↓</button>
+
+    <p id="downloadMessage"></p>
+  </div>
+</section>
+
+
+<script>
+/* IMAGE FILES - ALL IN THE SAME FOLDER AS INDEX.HTML */
+
+const ASSETS = {
+  welcome: "welcome.webp",
+  sad: "sad.webp",
+  happy: "happy.webp",
+  done: "done.webp",
+
+  front: "front.jpg",
+  backgrounds: [
+    "front.jpg",
+    "background 1.jpg",
+    "background 2.jpg"
+  ],
+
+  ids: [
+    "id 1.jpg",
+    "id 2.jpg"
+  ],
+
+  girls: [
+    "ch1g.png",
+    "ch2g.png",
+    "ch3g.png"
+  ],
+
+  boys: [
+    "ch1b.jpg",
+    "ch2b.jpg",
+    "ch3b.jpg"
+  ]
+};
+
+let selectedCharacter = "";
+let selectedID = 1;
+
+
+/* PAGE NAVIGATION */
+
+function showPage(number) {
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
+
+  document.getElementById("page" + number).classList.add("active");
+
+  if (number === 4) {
+    updatePreview();
+  }
+}
+
+
+/* WELCOME PAGE */
+
+function answerYes() {
+  document.getElementById("welcomeOtter").src = ASSETS.happy;
+  document.getElementById("firstQuestion").style.display = "none";
+  document.getElementById("noQuestion").style.display = "none";
+  document.getElementById("yesQuestion").style.display = "block";
+}
+
+function answerNo() {
+  document.getElementById("welcomeOtter").src = ASSETS.sad;
+  document.getElementById("firstQuestion").style.display = "none";
+  document.getElementById("noQuestion").style.display = "block";
+}
+
+function tryAgain() {
+  document.getElementById("welcomeOtter").src = ASSETS.sad;
+}
+
+
+/* PERSONAL DETAILS */
+
+function saveDetails() {
+  const name = document.getElementById("userName").value.trim();
+  const dob = document.getElementById("userDOB").value;
+  const gender = document.getElementById("userGender").value;
+  const skills = document.getElementById("userSkills").value.trim();
+
+  if (!name || !dob || !gender) {
+    alert("Please enter your name, DOB and gender!");
+    return;
+  }
+
+  if (gender === "Girl") {
+    createCharacters(ASSETS.girls);
+  } else {
+    createCharacters(ASSETS.boys);
+  }
+
+  showPage(3);
+}
+
+
+/* CHARACTER SELECTION */
+
+function createCharacters(images) {
+  const grid = document.getElementById("characterGrid");
+  grid.innerHTML = "";
+
+  images.forEach((image, index) => {
+    const div = document.createElement("div");
+    div.className = "character";
+
+    div.innerHTML = `
+      <img src="${image}" alt="Character ${index + 1}">
+      <p>Character ${index + 1}</p>
+    `;
+
+    div.onclick = function() {
+      document.querySelectorAll(".character").forEach(item => {
+        item.classList.remove("selected");
+      });
+
+      div.classList.add("selected");
+      selectedCharacter = image;
+    };
+
+    grid.appendChild(div);
+  });
+
+  selectedCharacter = "";
+}
+
+
+/* ID DESIGN */
+
+function selectID(number, element) {
+  selectedID = number;
+
+  document.querySelectorAll(".design").forEach(item => {
+    item.classList.remove("selected");
+  });
+
+  if (element) {
+    element.classList.add("selected");
+  }
+
+  updatePreview();
+}
+
+
+/* ID PREVIEW */
+
+function updatePreview() {
+  const name = document.getElementById("userName").value;
+  const dob = document.getElementById("userDOB").value;
+  const gender = document.getElementById("userGender").value;
+  const skills = document.getElementById("userSkills").value;
+
+  document.getElementById("cardName").textContent = name;
+  document.getElementById("cardDOB").textContent = dob;
+  document.getElementById("cardGender").textContent = gender;
+  document.getElementById("cardSkills").textContent = skills || "Not specified";
+
+  if (selectedCharacter) {
+    document.getElementById("cardCharacter").src = selectedCharacter;
+  }
+
+  const idFile = ASSETS.ids[selectedID - 1];
+  document.getElementById("idCard").style.backgroundImage =
+    `url("${idFile}")`;
+}
+
+
+/* BACKGROUND CUSTOMIZATION */
+
+function setBackground(file, element) {
+  document.getElementById("idCard").style.backgroundImage =
+    `url("${file}")`;
+
+  document.querySelectorAll(".background-choice").forEach(item => {
+    item.classList.remove("selected");
+  });
+
+  if (element) {
+    element.classList.add("selected");
+  }
+}
+
+
+/* ADD DECORATIONS */
+
+function addCharm(emoji) {
+  const charm = document.createElement("div");
+  charm.className = "charm";
+  charm.textContent = emoji;
+
+  charm.style.left = (20 + Math.random() * 230) + "px";
+  charm.style.top = (30 + Math.random() * 340) + "px";
+
+  makeDraggable(charm);
+
+  document.getElementById("charms").appendChild(charm);
+}
+
+
+/* DRAG DECORATIONS ON MOBILE AND COMPUTER */
+
+function makeDraggable(element) {
+  let startX = 0;
+  let startY = 0;
+  let originalX = 0;
+  let originalY = 0;
+
+  element.addEventListener("pointerdown", function(event) {
+    event.preventDefault();
+
+    startX = event.clientX;
+    startY = event.clientY;
+
+    originalX = element.offsetLeft;
+    originalY = element.offsetTop;
+
+    element.setPointerCapture(event.pointerId);
+  });
+
+  element.addEventListener("pointermove", function(event) {
+    if (!element.hasPointerCapture(event.pointerId)) return;
+
+    const parent = document.getElementById("charms");
+    const maxX = parent.clientWidth - element.offsetWidth;
+    const maxY = parent.clientHeight - element.offsetHeight;
+
+    const newX = originalX + event.clientX - startX;
+    const newY = originalY + event.clientY - startY;
+
+    element.style.left = Math.max(0, Math.min(maxX, newX)) + "px";
+    element.style.top = Math.max(0, Math.min(maxY, newY)) + "px";
+  });
+}
+
+
+/* DOWNLOAD ID */
+
+async function downloadID() {
+  const card = document.getElementById("idCard");
+  const message = document.getElementById("downloadMessage");
+
+  if (!window.html2canvas) {
+    alert("The download library could not load. Please check your internet connection.");
+    return;
+  }
+
+  message.textContent = "Preparing your cute ID... 💗";
+
+  try {
+    const canvas = await html2canvas(card, {
+      scale: 3,
+      useCORS: true,
+      backgroundColor: null
+    });
+
+    const link = document.createElement("a");
+    link.download = "My-Cute-ID.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+
+    message.textContent = "Your cute ID is ready! 💖";
+  } catch (error) {
+    message.textContent = "Download failed. Please try again.";
+    console.error(error);
+  }
+}
+</script>
+
+</body>
+</html>
